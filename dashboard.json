@@ -1,0 +1,2015 @@
+{
+ "meta": {
+  "title": "AIM+ FY30 Interactive Dashboard Specification",
+  "organisation": "Wahana Visi Indonesia",
+  "source": "Log_data_AIM__vs_Setting_Target.xlsx (Sheet1, 468 baris x 37 kolom)",
+  "reverseEngineeredFrom": [
+   "WF_1_*.svg",
+   "WF_2_*.svg",
+   "WF_3_*.svg",
+   "WF_4_*.svg",
+   "WF_5_*.svg",
+   "WF_6_*.svg",
+   "WF_7_*.svg"
+  ],
+  "fiscalYear": "FY30",
+  "rows": 468,
+  "apRows": 442,
+  "disclaimer": "Prototipe referensi implementasi Power BI. Nilai berasal dari log data AIM+ yang diunggah dan bukan hasil resmi WVI. FY30 adalah satu titik pengukuran, bukan bukti dampak atau atribusi.",
+  "generator": "reverse engineering dari 7 wireframe SVG"
+ },
+ "designSystem": {
+  "canvas": "responsive, grid 12 kolom",
+  "font": "Segoe UI, Arial, sans-serif",
+  "colours": {
+   "bg": "#F3F4F6",
+   "card": "#FFFFFF",
+   "border": "#D1D5DB",
+   "ink": "#111827",
+   "body": "#4B5563",
+   "muted": "#9CA3AF",
+   "accent": "#FF5A1F",
+   "link": "#2563EB",
+   "green": "#15803D",
+   "red": "#B91C1C",
+   "amber": "#B45309",
+   "grey": "#6B7280"
+  },
+  "outcomeColours": {
+   "OC 1": "#EA7317",
+   "OC 2": "#2563EB",
+   "OC 3": "#7C3AED",
+   "OC 4": "#0F766E"
+  },
+  "zoneColours": {
+   "NTT": "#EA7317",
+   "Sambawa": "#2563EB",
+   "Kalbar": "#7C3AED",
+   "Papua": "#0F766E"
+  },
+  "statusColours": {
+   "Measured": "#15803D",
+   "Not Measured": "#6B7280",
+   "No Threshold": "#B45309",
+   "Outlier": "#B91C1C"
+  }
+ },
+ "model": {
+  "factTables": [
+   "Fact_Indicator_Result",
+   "Fact_National"
+  ],
+  "dimensionTables": [
+   "Dim_Indicator",
+   "Dim_AP",
+   "Dim_Zone",
+   "Dim_Province",
+   "Dim_Outcome",
+   "Dim_Date",
+   "Dim_MeasurementStatus",
+   "Dim_ReviewStatus",
+   "Dim_Unit",
+   "Dim_Lineage"
+  ],
+  "metaTables": [
+   "Meta_ColumnProfile",
+   "Meta_IssueRegister"
+  ],
+  "grainStatement": "Fact_Indicator_Result: satu baris per Indicator x Area Program x Fiscal Year. Fact_National dipisahkan karena grain berbeda (Indicator x Fiscal Year).",
+  "blockedFeatures": [
+   {
+    "feature": "Filled Map Indonesia (Province)",
+    "reason": "Kolom Province terisi 0% di sumber",
+    "workaround": "Province diturunkan dari AP Name; Zone Shape Map sebagai pengganti"
+   },
+   {
+    "feature": "Trend / Ribbon Chart",
+    "reason": "Kolom Year hanya FY30",
+    "workaround": "Perbandingan Baseline vs Evaluation pada baris yang sama"
+   },
+   {
+    "feature": "OC 5",
+    "reason": "Dataset hanya memuat OC 1 sampai OC 4",
+    "workaround": "—"
+   }
+  ]
+ },
+ "globalSlicers": [
+  {
+   "name": "Zone",
+   "field": "Zone",
+   "table": "Dim_Zone",
+   "type": "dropdown",
+   "syncAcrossPages": true
+  },
+  {
+   "name": "Outcome",
+   "field": "OC",
+   "table": "Dim_Outcome",
+   "type": "dropdown",
+   "syncAcrossPages": true
+  },
+  {
+   "name": "Area Program",
+   "field": "AP",
+   "table": "Dim_AP",
+   "type": "dropdown",
+   "syncAcrossPages": true
+  },
+  {
+   "name": "Indicator",
+   "field": "IndicatorCode",
+   "table": "Dim_Indicator",
+   "type": "dropdown",
+   "syncAcrossPages": true
+  },
+  {
+   "name": "Measurement Status",
+   "field": "MeasurementStatus",
+   "table": "Dim_MeasurementStatus",
+   "type": "dropdown",
+   "syncAcrossPages": true
+  },
+  {
+   "name": "PEARL Review",
+   "field": "PEARLReview",
+   "table": "Dim_ReviewStatus",
+   "type": "dropdown",
+   "syncAcrossPages": true
+  }
+ ],
+ "pages": [
+  {
+   "id": 1,
+   "key": "executive",
+   "name": "Executive Summary",
+   "persona": [
+    "Country Director",
+    "National Office"
+   ],
+   "purpose": "Posisi nasional FY30: cakupan pengukuran, pencapaian terhadap threshold, sebaran per zona",
+   "slicers": [
+    "Zone",
+    "Outcome",
+    "Area Program",
+    "Full Cycle",
+    "PEARL Review"
+   ],
+   "drillthrough": [
+    "→ 2 Indicator Analysis (Indicator)",
+    "→ 3 Area Program (Zone)"
+   ]
+  },
+  {
+   "id": 2,
+   "key": "indicator",
+   "name": "Indicator Analysis",
+   "persona": [
+    "PEARL Team",
+    "Technical Specialist"
+   ],
+   "purpose": "Matriks 26 indikator, dekomposisi penyebab gap, sebaran evaluasi terhadap threshold",
+   "slicers": [
+    "Outcome",
+    "Indicator",
+    "Zone",
+    "Threshold",
+    "Measurement Status"
+   ],
+   "drillthrough": [
+    "→ 3 Area Program (Indicator)",
+    "→ 6 Gap Analysis (Indicator + OC)",
+    "→ 7 Data Quality (Source Sheet + Row)"
+   ]
+  },
+  {
+   "id": 3,
+   "key": "areaprogram",
+   "name": "Area Program Performance",
+   "persona": [
+    "Area Program Manager",
+    "National Office"
+   ],
+   "purpose": "Peringkat 17 Area Program dan heatmap AP x Outcome dengan conditional formatting",
+   "slicers": [
+    "Zone",
+    "Outcome",
+    "Full Cycle",
+    "PEARL Review",
+    "Min Cells Assessable"
+   ],
+   "drillthrough": [
+    "→ 5 OC Dashboard (AP + Outcome)"
+   ]
+  },
+  {
+   "id": 4,
+   "key": "province",
+   "name": "Province Dashboard",
+   "persona": [
+    "Country Director",
+    "National Office"
+   ],
+   "purpose": "Drill Province → Area Program → Indicator. Province diblokir di dataset sumber",
+   "slicers": [
+    "Province",
+    "Zone",
+    "Area Program",
+    "Outcome",
+    "Indicator"
+   ],
+   "drillthrough": [
+    "→ 3 Area Program (Province)"
+   ]
+  },
+  {
+   "id": 5,
+   "key": "oc",
+   "name": "OC Dashboard",
+   "persona": [
+    "Technical Specialist",
+    "PEARL Team"
+   ],
+   "purpose": "Empat outcome berdampingan: indikator, threshold, gap. Trend diblokir (satu FY)",
+   "slicers": [
+    "Outcome",
+    "Zone",
+    "Area Program",
+    "Measurement Status",
+    "Fiscal Year"
+   ],
+   "drillthrough": [
+    "→ 2 Indicator Analysis (Indicator)"
+   ]
+  },
+  {
+   "id": 6,
+   "key": "gap",
+   "name": "Gap Analysis",
+   "persona": [
+    "PEARL Team",
+    "Technical Specialist",
+    "Country Director"
+   ],
+   "purpose": "Kuadran baseline terhadap evaluasi dan dekomposisi selisih baseline ke evaluasi",
+   "slicers": [
+    "Outcome",
+    "Zone",
+    "Indicator",
+    "Quadrant",
+    "Outlier"
+   ],
+   "drillthrough": [
+    "→ 3 Area Program (Quadrant + Zone)"
+   ]
+  },
+  {
+   "id": 7,
+   "key": "dataquality",
+   "name": "Data Quality",
+   "persona": [
+    "PEARL Team",
+    "National Office"
+   ],
+   "purpose": "Kelengkapan kolom, sel tidak terukur, nilai duplikat, cakupan formula sumber",
+   "slicers": [
+    "Column",
+    "Source Sheet",
+    "Zone",
+    "PEARL Review",
+    "Severity"
+   ],
+   "drillthrough": [
+    "→ source cell di workbook asal"
+   ]
+  }
+ ],
+ "visuals": [
+  {
+   "id": "kpi-total-indicators",
+   "page": 1,
+   "visualName": "Total Indicators",
+   "visualType": "Card",
+   "powerBIVisual": "Card Visual",
+   "dataSource": [
+    "Dim_Indicator"
+   ],
+   "grain": "Indicator Level",
+   "dimensions": [
+    "Indicator"
+   ],
+   "measures": [
+    "Count Indicator"
+   ],
+   "relationships": [
+    "Dim_Indicator",
+    "Fact_Indicator_Result"
+   ],
+   "daxMeasure": "Count Indicator = DISTINCTCOUNT ( Dim_Indicator[IndicatorKey] )",
+   "interaction": [
+    "Cross Filter"
+   ],
+   "tooltip": [
+    "Indicator count",
+    "Indicator tanpa data"
+   ],
+   "conditionalFormatting": [],
+   "dataValidation": [
+    "Indicator kosong"
+   ],
+   "businessRules": [
+    "Indicator Archived tidak ditampilkan"
+   ],
+   "notes": "",
+   "blocked": false
+  },
+  {
+   "id": "kpi-total-ap",
+   "page": 1,
+   "visualName": "Total Area Programs",
+   "visualType": "Card",
+   "powerBIVisual": "Card Visual",
+   "dataSource": [
+    "Dim_AP"
+   ],
+   "grain": "Area Program Level",
+   "dimensions": [
+    "Area Program",
+    "Zone"
+   ],
+   "measures": [
+    "Count AP"
+   ],
+   "relationships": [
+    "Dim_AP",
+    "Dim_Zone",
+    "Fact_Indicator_Result"
+   ],
+   "daxMeasure": "Count AP = CALCULATE ( DISTINCTCOUNT ( Dim_AP[APKey] ), Dim_AP[APKey] <> \"ID-NATIONAL\" )",
+   "interaction": [
+    "Cross Filter"
+   ],
+   "tooltip": [
+    "AP count",
+    "Zone count"
+   ],
+   "conditionalFormatting": [],
+   "dataValidation": [
+    "APCode duplikat (3413 dipakai 2 AP)",
+    "APCode NULL pada 2 AP"
+   ],
+   "businessRules": [
+    "APKey dipakai sebagai surrogate key, bukan APCode"
+   ],
+   "notes": "",
+   "blocked": false
+  },
+  {
+   "id": "kpi-meet-threshold",
+   "page": 1,
+   "visualName": "% Meet Threshold",
+   "visualType": "Card",
+   "powerBIVisual": "Card Visual",
+   "dataSource": [
+    "Fact_Indicator_Result"
+   ],
+   "grain": "Indicator x AP Level",
+   "dimensions": [
+    "Indicator",
+    "Area Program"
+   ],
+   "measures": [
+    "Cells Assessable",
+    "Cells Meeting",
+    "% Meet Threshold"
+   ],
+   "relationships": [
+    "Fact_Indicator_Result",
+    "Dim_Indicator",
+    "Dim_AP",
+    "Dim_Outcome",
+    "Dim_Date"
+   ],
+   "daxMeasure": "% Meet Threshold =\nVAR Assess =\n    CALCULATE ( COUNTROWS ( Fact_Indicator_Result ),\n        Fact_Indicator_Result[IsAssessable] = TRUE () )\nVAR Meeting =\n    CALCULATE ( COUNTROWS ( Fact_Indicator_Result ),\n        Fact_Indicator_Result[IsAssessable] = TRUE (),\n        Fact_Indicator_Result[Meet] = TRUE () )\nRETURN DIVIDE ( Meeting, Assess )",
+   "interaction": [
+    "Cross Filter",
+    "Drill Through"
+   ],
+   "tooltip": [
+    "Cells assessable",
+    "Cells meeting",
+    "Cells below",
+    "Cells not measured"
+   ],
+   "conditionalFormatting": [
+    ">= 60% Green",
+    "30–59% Amber",
+    "< 30% Red — ambang belum disahkan PEARL"
+   ],
+   "dataValidation": [
+    "DenominatorLOP = 0 → Not Measured, bukan 0%",
+    "Threshold = 0 → No Threshold, dikeluarkan dari KPI meet",
+    "EvaluationLOP > 1 → Outlier, dikeluarkan dari rata-rata",
+    "Province NOT_AVAILABLE di sumber → diturunkan dari AP Name",
+    "Baris IsNational dikeluarkan dari agregasi level AP"
+   ],
+   "businessRules": [
+    "Achievement hanya dihitung bila DenominatorLOP > 0",
+    "Sel Not Measured tidak dihitung sebagai 0%",
+    "Meet threshold sadar polaritas: LowerIsBetter membalik tanda gap",
+    "Sel Outlier (> 100%) tidak dipakai untuk rata-rata dan ranking",
+    "8 indikator berthreshold 0 dikeluarkan dari % Meet Threshold"
+   ],
+   "notes": "",
+   "blocked": false
+  },
+  {
+   "id": "kpi-below-threshold",
+   "page": 1,
+   "visualName": "% Below Threshold",
+   "visualType": "Card",
+   "powerBIVisual": "Card Visual",
+   "dataSource": [
+    "Fact_Indicator_Result"
+   ],
+   "grain": "Indicator x AP Level",
+   "dimensions": [
+    "Indicator",
+    "Area Program"
+   ],
+   "measures": [
+    "% Below Threshold"
+   ],
+   "relationships": [
+    "Fact_Indicator_Result",
+    "Dim_Indicator",
+    "Dim_AP",
+    "Dim_Outcome",
+    "Dim_Date"
+   ],
+   "daxMeasure": "% Below Threshold = 1 - [% Meet Threshold]",
+   "interaction": [
+    "Cross Filter",
+    "Drill Through"
+   ],
+   "tooltip": [
+    "Cells below",
+    "Cells assessable"
+   ],
+   "conditionalFormatting": [
+    "> 50% Red"
+   ],
+   "dataValidation": [
+    "DenominatorLOP = 0 → Not Measured, bukan 0%",
+    "Threshold = 0 → No Threshold, dikeluarkan dari KPI meet",
+    "EvaluationLOP > 1 → Outlier, dikeluarkan dari rata-rata",
+    "Province NOT_AVAILABLE di sumber → diturunkan dari AP Name",
+    "Baris IsNational dikeluarkan dari agregasi level AP"
+   ],
+   "businessRules": [
+    "Achievement hanya dihitung bila DenominatorLOP > 0",
+    "Sel Not Measured tidak dihitung sebagai 0%",
+    "Meet threshold sadar polaritas: LowerIsBetter membalik tanda gap",
+    "Sel Outlier (> 100%) tidak dipakai untuk rata-rata dan ranking",
+    "8 indikator berthreshold 0 dikeluarkan dari % Meet Threshold"
+   ],
+   "notes": "",
+   "blocked": false
+  },
+  {
+   "id": "kpi-avg-evaluation",
+   "page": 1,
+   "visualName": "Average Evaluation",
+   "visualType": "Card",
+   "powerBIVisual": "Card Visual",
+   "dataSource": [
+    "Fact_Indicator_Result"
+   ],
+   "grain": "Indicator x AP Level",
+   "dimensions": [
+    "Indicator",
+    "Area Program"
+   ],
+   "measures": [
+    "Average Achievement"
+   ],
+   "relationships": [
+    "Fact_Indicator_Result",
+    "Dim_Indicator",
+    "Dim_AP",
+    "Dim_Outcome",
+    "Dim_Date"
+   ],
+   "daxMeasure": "Average Achievement =\nAVERAGEX (\n    FILTER ( Fact_Indicator_Result,\n        Fact_Indicator_Result[IsMeasured] = TRUE ()\n     && Fact_Indicator_Result[IsOutlier] = FALSE () ),\n    DIVIDE ( Fact_Indicator_Result[NumeratorLOP], Fact_Indicator_Result[DenominatorLOP] ) )",
+   "interaction": [
+    "Cross Filter"
+   ],
+   "tooltip": [
+    "Cells measured",
+    "Cells excluded as outlier"
+   ],
+   "conditionalFormatting": [],
+   "dataValidation": [
+    "DenominatorLOP = 0 → Not Measured, bukan 0%",
+    "Threshold = 0 → No Threshold, dikeluarkan dari KPI meet",
+    "EvaluationLOP > 1 → Outlier, dikeluarkan dari rata-rata",
+    "Province NOT_AVAILABLE di sumber → diturunkan dari AP Name",
+    "Baris IsNational dikeluarkan dari agregasi level AP"
+   ],
+   "businessRules": [
+    "Achievement hanya dihitung bila DenominatorLOP > 0",
+    "Sel Not Measured tidak dihitung sebagai 0%",
+    "Meet threshold sadar polaritas: LowerIsBetter membalik tanda gap",
+    "Sel Outlier (> 100%) tidak dipakai untuk rata-rata dan ranking",
+    "8 indikator berthreshold 0 dikeluarkan dari % Meet Threshold",
+    "Rata-rata dihitung dari rasio per sel, bukan rasio dari total"
+   ],
+   "notes": "",
+   "blocked": false
+  },
+  {
+   "id": "kpi-avg-baseline",
+   "page": 1,
+   "visualName": "Average Baseline",
+   "visualType": "Card",
+   "powerBIVisual": "Card Visual",
+   "dataSource": [
+    "Fact_Indicator_Result"
+   ],
+   "grain": "Indicator x AP Level",
+   "dimensions": [
+    "Indicator",
+    "Area Program"
+   ],
+   "measures": [
+    "Average Baseline"
+   ],
+   "relationships": [
+    "Fact_Indicator_Result",
+    "Dim_Indicator",
+    "Dim_AP",
+    "Dim_Outcome",
+    "Dim_Date"
+   ],
+   "daxMeasure": "Average Baseline =\nAVERAGEX (\n    FILTER ( Fact_Indicator_Result, Fact_Indicator_Result[DenominatorBaseline] > 0 ),\n    DIVIDE ( Fact_Indicator_Result[NumeratorBaseline],\n             Fact_Indicator_Result[DenominatorBaseline] ) )",
+   "interaction": [
+    "Cross Filter"
+   ],
+   "tooltip": [
+    "Cells with baseline"
+   ],
+   "conditionalFormatting": [],
+   "dataValidation": [
+    "DenominatorLOP = 0 → Not Measured, bukan 0%",
+    "Threshold = 0 → No Threshold, dikeluarkan dari KPI meet",
+    "EvaluationLOP > 1 → Outlier, dikeluarkan dari rata-rata",
+    "Province NOT_AVAILABLE di sumber → diturunkan dari AP Name",
+    "Baris IsNational dikeluarkan dari agregasi level AP"
+   ],
+   "businessRules": [
+    "Achievement hanya dihitung bila DenominatorLOP > 0",
+    "Sel Not Measured tidak dihitung sebagai 0%",
+    "Meet threshold sadar polaritas: LowerIsBetter membalik tanda gap",
+    "Sel Outlier (> 100%) tidak dipakai untuk rata-rata dan ranking",
+    "8 indikator berthreshold 0 dikeluarkan dari % Meet Threshold"
+   ],
+   "notes": "",
+   "blocked": false
+  },
+  {
+   "id": "gauge-national",
+   "page": 1,
+   "visualName": "National Achievement Gauge",
+   "visualType": "Gauge",
+   "powerBIVisual": "Gauge Visual",
+   "dataSource": [
+    "Fact_Indicator_Result"
+   ],
+   "grain": "National (weighted rollup)",
+   "dimensions": [
+    "Indicator",
+    "Area Program",
+    "Zone"
+   ],
+   "measures": [
+    "Weighted Achievement %",
+    "Weighted Threshold %",
+    "Gap to Threshold"
+   ],
+   "relationships": [
+    "Fact_Indicator_Result",
+    "Dim_Indicator",
+    "Dim_AP",
+    "Dim_Outcome",
+    "Dim_Date"
+   ],
+   "daxMeasure": "Weighted Achievement % =\nVAR T = FILTER ( Fact_Indicator_Result, Fact_Indicator_Result[IsAssessable] = TRUE () )\nRETURN DIVIDE (\n    SUMX ( T, MIN ( Fact_Indicator_Result[NumeratorLOP],\n                    Fact_Indicator_Result[DenominatorLOP] ) ),\n    SUMX ( T, Fact_Indicator_Result[DenominatorLOP] ) )\n\nWeighted Threshold % =\nVAR T = FILTER ( Fact_Indicator_Result, Fact_Indicator_Result[IsAssessable] = TRUE () )\nRETURN DIVIDE (\n    SUMX ( T, Fact_Indicator_Result[Threshold] * Fact_Indicator_Result[DenominatorLOP] ),\n    SUMX ( T, Fact_Indicator_Result[DenominatorLOP] ) )\n\nGap to Threshold = ( [Weighted Achievement %] - [Weighted Threshold %] ) * 100",
+   "interaction": [
+    "Tooltip",
+    "Cross Filter"
+   ],
+   "tooltip": [
+    "Weighted achievement",
+    "Weighted threshold",
+    "Gap pp",
+    "Total numerator",
+    "Total denominator",
+    "Cells assessable"
+   ],
+   "conditionalFormatting": [
+    "Achievement >= Weighted Threshold → Green",
+    "Achievement < Weighted Threshold → Red"
+   ],
+   "dataValidation": [
+    "DenominatorLOP = 0 → Not Measured, bukan 0%",
+    "Threshold = 0 → No Threshold, dikeluarkan dari KPI meet",
+    "EvaluationLOP > 1 → Outlier, dikeluarkan dari rata-rata",
+    "Province NOT_AVAILABLE di sumber → diturunkan dari AP Name",
+    "Baris IsNational dikeluarkan dari agregasi level AP"
+   ],
+   "businessRules": [
+    "Achievement hanya dihitung bila DenominatorLOP > 0",
+    "Sel Not Measured tidak dihitung sebagai 0%",
+    "Meet threshold sadar polaritas: LowerIsBetter membalik tanda gap",
+    "Sel Outlier (> 100%) tidak dipakai untuk rata-rata dan ranking",
+    "8 indikator berthreshold 0 dikeluarkan dari % Meet Threshold",
+    "Threshold mengikuti bobot nasional (denominator sebagai bobot)",
+    "Numerator dipangkas ke denominator agar outlier tidak menaikkan rollup"
+   ],
+   "notes": "",
+   "blocked": false
+  },
+  {
+   "id": "donut-oc",
+   "page": 1,
+   "visualName": "OC Distribution Donut",
+   "visualType": "Donut Chart",
+   "powerBIVisual": "Donut Chart",
+   "dataSource": [
+    "Dim_Indicator",
+    "Dim_Outcome"
+   ],
+   "grain": "Outcome Level",
+   "dimensions": [
+    "OC",
+    "Outcome"
+   ],
+   "measures": [
+    "Count Indicator",
+    "% Meet Threshold"
+   ],
+   "relationships": [
+    "Dim_Outcome",
+    "Dim_Indicator",
+    "Fact_Indicator_Result"
+   ],
+   "daxMeasure": "Count Indicator by OC = CALCULATE ( DISTINCTCOUNT ( Dim_Indicator[IndicatorKey] ) )",
+   "interaction": [
+    "Cross Filter",
+    "Cross Highlight"
+   ],
+   "tooltip": [
+    "OC",
+    "Indicator count",
+    "Cells assessable",
+    "% Meet Threshold"
+   ],
+   "conditionalFormatting": [
+    "Warna tetap per OC: OC1 oranye, OC2 biru, OC3 ungu, OC4 teal"
+   ],
+   "dataValidation": [
+    "OC kosong"
+   ],
+   "businessRules": [
+    "Maksimal 5 irisan; di atas itu gunakan bar chart"
+   ],
+   "notes": "",
+   "blocked": false
+  },
+  {
+   "id": "stacked-zone",
+   "page": 1,
+   "visualName": "Achievement by Zone",
+   "visualType": "Stacked Bar",
+   "powerBIVisual": "Stacked Bar Chart",
+   "dataSource": [
+    "Fact_Indicator_Result"
+   ],
+   "grain": "Zone Level",
+   "dimensions": [
+    "Zone",
+    "Area Program"
+   ],
+   "measures": [
+    "Cells Meeting",
+    "Cells Below",
+    "Cells Not Measured"
+   ],
+   "relationships": [
+    "Dim_Zone",
+    "Dim_AP",
+    "Fact_Indicator_Result"
+   ],
+   "daxMeasure": "Cells Meeting = CALCULATE ( COUNTROWS ( Fact_Indicator_Result ),\n    Fact_Indicator_Result[Meet] = TRUE () )\nCells Below = CALCULATE ( COUNTROWS ( Fact_Indicator_Result ),\n    Fact_Indicator_Result[IsAssessable] = TRUE (), Fact_Indicator_Result[Meet] = FALSE () )\nCells Not Measured = CALCULATE ( COUNTROWS ( Fact_Indicator_Result ),\n    Fact_Indicator_Result[IsMeasured] = FALSE () )",
+   "interaction": [
+    "Cross Filter",
+    "Drill Through ke halaman 3"
+   ],
+   "tooltip": [
+    "Zone",
+    "AP count",
+    "Meet",
+    "Below",
+    "Not measured",
+    "% Meet"
+   ],
+   "conditionalFormatting": [
+    "Meet hijau",
+    "Below merah",
+    "Not measured pola diagonal abu"
+   ],
+   "dataValidation": [
+    "DenominatorLOP = 0 → Not Measured, bukan 0%",
+    "Threshold = 0 → No Threshold, dikeluarkan dari KPI meet",
+    "EvaluationLOP > 1 → Outlier, dikeluarkan dari rata-rata",
+    "Province NOT_AVAILABLE di sumber → diturunkan dari AP Name",
+    "Baris IsNational dikeluarkan dari agregasi level AP"
+   ],
+   "businessRules": [
+    "Achievement hanya dihitung bila DenominatorLOP > 0",
+    "Sel Not Measured tidak dihitung sebagai 0%",
+    "Meet threshold sadar polaritas: LowerIsBetter membalik tanda gap",
+    "Sel Outlier (> 100%) tidak dipakai untuk rata-rata dan ranking",
+    "8 indikator berthreshold 0 dikeluarkan dari % Meet Threshold",
+    "Not Measured ditampilkan sebagai kategori terpisah, tidak digabung ke Below"
+   ],
+   "notes": "",
+   "blocked": false
+  },
+  {
+   "id": "map-zone",
+   "page": 1,
+   "visualName": "Zone Shape Map",
+   "visualType": "Filled Map",
+   "powerBIVisual": "Shape Map",
+   "dataSource": [
+    "Dim_Zone",
+    "Dim_Province"
+   ],
+   "grain": "Zone Level",
+   "dimensions": [
+    "Zone",
+    "Province"
+   ],
+   "measures": [
+    "% Meet Threshold",
+    "Count AP"
+   ],
+   "relationships": [
+    "Dim_Zone",
+    "Dim_Province",
+    "Dim_AP",
+    "Fact_Indicator_Result"
+   ],
+   "daxMeasure": "% Meet Threshold (Zone) = [% Meet Threshold]  // dievaluasi pada konteks Zone",
+   "interaction": [
+    "Cross Filter",
+    "Drill Through",
+    "Tooltip"
+   ],
+   "tooltip": [
+    "Zone",
+    "Province",
+    "% Meet",
+    "AP count",
+    "Cells assessable"
+   ],
+   "conditionalFormatting": [
+    "Skala berurut: intensitas warna mengikuti % Meet"
+   ],
+   "dataValidation": [
+    "Province NOT_AVAILABLE di dataset sumber",
+    "ProvinceBPS diturunkan, perlu konfirmasi PEARL"
+   ],
+   "businessRules": [
+    "Filled Map provinsi hanya boleh dipakai setelah kolom Province dan kode BPS disahkan"
+   ],
+   "notes": "Pengganti aktif untuk Filled Map Indonesia yang diblokir.",
+   "blocked": false
+  },
+  {
+   "id": "table-exception",
+   "page": 1,
+   "visualName": "Indikator Terjauh dari Threshold",
+   "visualType": "Table",
+   "powerBIVisual": "Table Visual",
+   "dataSource": [
+    "Fact_Indicator_Result"
+   ],
+   "grain": "Indicator Level",
+   "dimensions": [
+    "Indicator",
+    "OC"
+   ],
+   "measures": [
+    "% Meet Threshold",
+    "Average Achievement",
+    "Threshold %",
+    "Gap"
+   ],
+   "relationships": [
+    "Fact_Indicator_Result",
+    "Dim_Indicator",
+    "Dim_AP",
+    "Dim_Outcome",
+    "Dim_Date"
+   ],
+   "daxMeasure": "Gap pp = ( [Average Achievement] - [Threshold %] ) * 100",
+   "interaction": [
+    "Drill Through ke halaman 2",
+    "Cross Filter"
+   ],
+   "tooltip": [
+    "Indicator",
+    "OC",
+    "Threshold",
+    "Evaluation",
+    "Meet/Assessable",
+    "% Meet",
+    "AP measured"
+   ],
+   "conditionalFormatting": [
+    "% Meet < 30% → teks merah"
+   ],
+   "dataValidation": [
+    "DenominatorLOP = 0 → Not Measured, bukan 0%",
+    "Threshold = 0 → No Threshold, dikeluarkan dari KPI meet",
+    "EvaluationLOP > 1 → Outlier, dikeluarkan dari rata-rata",
+    "Province NOT_AVAILABLE di sumber → diturunkan dari AP Name",
+    "Baris IsNational dikeluarkan dari agregasi level AP"
+   ],
+   "businessRules": [
+    "Achievement hanya dihitung bila DenominatorLOP > 0",
+    "Sel Not Measured tidak dihitung sebagai 0%",
+    "Meet threshold sadar polaritas: LowerIsBetter membalik tanda gap",
+    "Sel Outlier (> 100%) tidak dipakai untuk rata-rata dan ranking",
+    "8 indikator berthreshold 0 dikeluarkan dari % Meet Threshold"
+   ],
+   "notes": "",
+   "blocked": false
+  },
+  {
+   "id": "matrix-indicator",
+   "page": 2,
+   "visualName": "Indicator Matrix",
+   "visualType": "Matrix",
+   "powerBIVisual": "Matrix Visual",
+   "dataSource": [
+    "Fact_Indicator_Result"
+   ],
+   "grain": "Indicator Level",
+   "dimensions": [
+    "OC",
+    "Indicator"
+   ],
+   "measures": [
+    "Average Achievement",
+    "Threshold %",
+    "Gap",
+    "Cells Meeting",
+    "Cells Assessable",
+    "Count AP Measured"
+   ],
+   "relationships": [
+    "Fact_Indicator_Result",
+    "Dim_Indicator",
+    "Dim_AP",
+    "Dim_Outcome",
+    "Dim_Date"
+   ],
+   "daxMeasure": "Count AP Measured = CALCULATE ( DISTINCTCOUNT ( Fact_Indicator_Result[APKey] ),\n    Fact_Indicator_Result[IsMeasured] = TRUE () )\n\nGap Bar = [Average Achievement] * 100 - [Threshold %] * 100",
+   "interaction": [
+    "Cross Filter",
+    "Cross Highlight",
+    "Drill Through",
+    "Tooltip"
+   ],
+   "tooltip": [
+    "Indicator name",
+    "OC",
+    "Unit",
+    "Polarity",
+    "Evaluation",
+    "Threshold",
+    "Gap",
+    "Numerator",
+    "Denominator",
+    "AP measured",
+    "AP not measured",
+    "Source sheet"
+   ],
+   "conditionalFormatting": [
+    "Gap >= 0 → data bar hijau",
+    "Gap < 0 → data bar merah",
+    "Indicator tanpa data → pola diagonal, bukan 0%"
+   ],
+   "dataValidation": [
+    "DenominatorLOP = 0 → Not Measured, bukan 0%",
+    "Threshold = 0 → No Threshold, dikeluarkan dari KPI meet",
+    "EvaluationLOP > 1 → Outlier, dikeluarkan dari rata-rata",
+    "Province NOT_AVAILABLE di sumber → diturunkan dari AP Name",
+    "Baris IsNational dikeluarkan dari agregasi level AP",
+    "3 indikator tanpa data di seluruh AP: OIOS-27, C3A-027632, C5G-027623"
+   ],
+   "businessRules": [
+    "Achievement hanya dihitung bila DenominatorLOP > 0",
+    "Sel Not Measured tidak dihitung sebagai 0%",
+    "Meet threshold sadar polaritas: LowerIsBetter membalik tanda gap",
+    "Sel Outlier (> 100%) tidak dipakai untuk rata-rata dan ranking",
+    "8 indikator berthreshold 0 dikeluarkan dari % Meet Threshold",
+    "Indicator dengan target kosong ditampilkan abu, bukan merah"
+   ],
+   "notes": "",
+   "blocked": false
+  },
+  {
+   "id": "decomp-tree",
+   "page": 2,
+   "visualName": "Gap Decomposition Tree",
+   "visualType": "Decomposition Tree",
+   "powerBIVisual": "Decomposition Tree",
+   "dataSource": [
+    "Fact_Indicator_Result"
+   ],
+   "grain": "Hierarchical",
+   "dimensions": [
+    "OC",
+    "Zone",
+    "Area Program",
+    "Indicator"
+   ],
+   "measures": [
+    "% Below Threshold",
+    "Cells Below"
+   ],
+   "relationships": [
+    "Fact_Indicator_Result",
+    "Dim_Indicator",
+    "Dim_AP",
+    "Dim_Outcome",
+    "Dim_Date",
+    "Dim_Zone"
+   ],
+   "daxMeasure": "% Below Threshold = 1 - [% Meet Threshold]",
+   "interaction": [
+    "Cross Filter",
+    "Drill Through"
+   ],
+   "tooltip": [
+    "Level",
+    "Value",
+    "Cells below",
+    "Cells assessable"
+   ],
+   "conditionalFormatting": [
+    "Node dengan kontribusi terbesar disorot"
+   ],
+   "dataValidation": [
+    "Province dihapus dari hierarki karena kolom kosong"
+   ],
+   "businessRules": [
+    "Hierarki: OC → Zone → Area Program → Indicator"
+   ],
+   "notes": "",
+   "blocked": false
+  },
+  {
+   "id": "scatter-eval-thr",
+   "page": 2,
+   "visualName": "Evaluation vs Threshold Scatter",
+   "visualType": "Scatter Plot",
+   "powerBIVisual": "Scatter Chart",
+   "dataSource": [
+    "Fact_Indicator_Result"
+   ],
+   "grain": "Indicator Level",
+   "dimensions": [
+    "Indicator",
+    "OC"
+   ],
+   "measures": [
+    "Average Achievement",
+    "Threshold %",
+    "Sum Denominator"
+   ],
+   "relationships": [
+    "Fact_Indicator_Result",
+    "Dim_Indicator",
+    "Dim_AP",
+    "Dim_Outcome",
+    "Dim_Date"
+   ],
+   "daxMeasure": "Sum Denominator = SUM ( Fact_Indicator_Result[DenominatorLOP] )",
+   "interaction": [
+    "Cross Highlight",
+    "Lasso Select",
+    "Tooltip"
+   ],
+   "tooltip": [
+    "Indicator",
+    "Threshold",
+    "Evaluation",
+    "Denominator",
+    "AP measured"
+   ],
+   "conditionalFormatting": [
+    "Di atas garis paritas → hijau",
+    "Di bawah → merah"
+   ],
+   "dataValidation": [
+    "Indikator berthreshold 0 dikeluarkan dari plot"
+   ],
+   "businessRules": [
+    "X = Threshold, Y = Evaluation, ukuran bubble = Denominator LOP"
+   ],
+   "notes": "",
+   "blocked": false
+  },
+  {
+   "id": "rank-top",
+   "page": 3,
+   "visualName": "Top Area Program Ranking",
+   "visualType": "Bar Chart",
+   "powerBIVisual": "Clustered Bar Chart",
+   "dataSource": [
+    "Fact_Indicator_Result"
+   ],
+   "grain": "Area Program Level",
+   "dimensions": [
+    "Area Program",
+    "Zone"
+   ],
+   "measures": [
+    "% Meet Threshold",
+    "Average Achievement",
+    "Rank AP"
+   ],
+   "relationships": [
+    "Dim_AP",
+    "Dim_Zone",
+    "Fact_Indicator_Result"
+   ],
+   "daxMeasure": "Rank AP =\nIF ( [Cells Assessable] >= 3,\n     RANKX ( ALLSELECTED ( Dim_AP[AP] ), [% Meet Threshold], , DESC, DENSE ) )",
+   "interaction": [
+    "Cross Filter",
+    "Cross Highlight",
+    "Drill Through"
+   ],
+   "tooltip": [
+    "AP",
+    "Zone",
+    "Meet/Assessable",
+    "Evaluation",
+    "Baseline",
+    "PEARL Review"
+   ],
+   "conditionalFormatting": [
+    "Bar hijau untuk Top-N"
+   ],
+   "dataValidation": [
+    "AP dengan Cells Assessable < 3 dikecualikan dari ranking"
+   ],
+   "businessRules": [
+    "Peringkat adalah urutan visual, bukan penilaian kinerja Area Program"
+   ],
+   "notes": "",
+   "blocked": false
+  },
+  {
+   "id": "rank-bottom",
+   "page": 3,
+   "visualName": "Bottom Area Program Ranking",
+   "visualType": "Bar Chart",
+   "powerBIVisual": "Clustered Bar Chart",
+   "dataSource": [
+    "Fact_Indicator_Result"
+   ],
+   "grain": "Area Program Level",
+   "dimensions": [
+    "Area Program",
+    "Zone"
+   ],
+   "measures": [
+    "% Meet Threshold",
+    "Average Achievement",
+    "Rank AP"
+   ],
+   "relationships": [
+    "Dim_AP",
+    "Dim_Zone",
+    "Fact_Indicator_Result"
+   ],
+   "daxMeasure": "Rank AP Asc = RANKX ( ALLSELECTED ( Dim_AP[AP] ), [% Meet Threshold], , ASC, DENSE )",
+   "interaction": [
+    "Cross Filter",
+    "Drill Through"
+   ],
+   "tooltip": [
+    "AP",
+    "Zone",
+    "Meet/Assessable",
+    "Evaluation",
+    "Not measured"
+   ],
+   "conditionalFormatting": [
+    "Bar merah untuk Bottom-N"
+   ],
+   "dataValidation": [
+    "AP dengan Cells Assessable < 3 dikecualikan"
+   ],
+   "businessRules": [
+    "Angka rendah dapat berarti kebutuhan tinggi, bukan kegagalan program"
+   ],
+   "notes": "",
+   "blocked": false
+  },
+  {
+   "id": "heatmap-ap-oc",
+   "page": 3,
+   "visualName": "Heatmap Area Program x Outcome",
+   "visualType": "Heatmap Matrix",
+   "powerBIVisual": "Matrix Visual",
+   "dataSource": [
+    "Fact_Indicator_Result"
+   ],
+   "grain": "AP x Outcome Level",
+   "dimensions": [
+    "Area Program",
+    "OC",
+    "Zone"
+   ],
+   "measures": [
+    "% Meet Threshold",
+    "Cells Meeting",
+    "Cells Assessable"
+   ],
+   "relationships": [
+    "Fact_Indicator_Result",
+    "Dim_Indicator",
+    "Dim_AP",
+    "Dim_Outcome",
+    "Dim_Date",
+    "Dim_Zone"
+   ],
+   "daxMeasure": "Heat Value =\nIF ( [Cells Assessable] = 0, BLANK (), [% Meet Threshold] )",
+   "interaction": [
+    "Cross Filter",
+    "Drill Through ke halaman 5",
+    "Tooltip"
+   ],
+   "tooltip": [
+    "AP",
+    "OC",
+    "% Meet",
+    "Meet",
+    "Assessable",
+    "Not measured",
+    "PEARL Reviewed"
+   ],
+   "conditionalFormatting": [
+    ">= 60% hijau",
+    "30–59% amber",
+    "< 30% merah",
+    "BLANK → pola diagonal \"tidak diukur\""
+   ],
+   "dataValidation": [
+    "DenominatorLOP = 0 → Not Measured, bukan 0%",
+    "Threshold = 0 → No Threshold, dikeluarkan dari KPI meet",
+    "EvaluationLOP > 1 → Outlier, dikeluarkan dari rata-rata",
+    "Province NOT_AVAILABLE di sumber → diturunkan dari AP Name",
+    "Baris IsNational dikeluarkan dari agregasi level AP"
+   ],
+   "businessRules": [
+    "Achievement hanya dihitung bila DenominatorLOP > 0",
+    "Sel Not Measured tidak dihitung sebagai 0%",
+    "Meet threshold sadar polaritas: LowerIsBetter membalik tanda gap",
+    "Sel Outlier (> 100%) tidak dipakai untuk rata-rata dan ranking",
+    "8 indikator berthreshold 0 dikeluarkan dari % Meet Threshold",
+    "BLANK tidak boleh dirender sebagai 0%"
+   ],
+   "notes": "",
+   "blocked": false
+  },
+  {
+   "id": "map-province",
+   "page": 4,
+   "visualName": "Filled Map Indonesia",
+   "visualType": "Filled Map",
+   "powerBIVisual": "Filled Map",
+   "dataSource": [
+    "Dim_Province"
+   ],
+   "grain": "Province Level",
+   "dimensions": [
+    "Province",
+    "ProvinceBPS"
+   ],
+   "measures": [
+    "% Meet Threshold",
+    "Count AP"
+   ],
+   "relationships": [
+    "Dim_Province",
+    "Dim_AP",
+    "Fact_Indicator_Result"
+   ],
+   "daxMeasure": "% Meet Threshold (Province) = [% Meet Threshold]  // konteks Province",
+   "interaction": [
+    "Cross Filter",
+    "Drill Through",
+    "Tooltip"
+   ],
+   "tooltip": [
+    "Province",
+    "BPS code",
+    "% Meet",
+    "AP count",
+    "Cells assessable"
+   ],
+   "conditionalFormatting": [
+    "Skala berurut mengikuti % Meet"
+   ],
+   "dataValidation": [
+    "BLOCKED: kolom Province terisi 0% di dataset sumber",
+    "ProvinceBPS diturunkan dari AP Name — perlu konfirmasi"
+   ],
+   "businessRules": [
+    "Filled Map hanya boleh dirilis setelah Province dan BPS code disahkan PEARL"
+   ],
+   "notes": "Diblokir di dataset sumber. Prototipe HTML memakai Province turunan.",
+   "blocked": true
+  },
+  {
+   "id": "drill-hierarchy",
+   "page": 4,
+   "visualName": "Drill Hierarchy Status",
+   "visualType": "Table",
+   "powerBIVisual": "Table Visual",
+   "dataSource": [
+    "Dim_Indicator",
+    "Dim_AP",
+    "Dim_Zone",
+    "Dim_Province",
+    "Dim_Outcome",
+    "Dim_Date",
+    "Dim_MeasurementStatus",
+    "Dim_ReviewStatus",
+    "Dim_Unit",
+    "Dim_Lineage"
+   ],
+   "grain": "Metadata",
+   "dimensions": [
+    "Province",
+    "Zone",
+    "Area Program",
+    "Indicator"
+   ],
+   "measures": [
+    "Fill Rate"
+   ],
+   "relationships": [
+    "Dim_Indicator",
+    "Dim_AP",
+    "Dim_Zone",
+    "Dim_Province",
+    "Dim_Outcome",
+    "Dim_Date",
+    "Dim_MeasurementStatus",
+    "Dim_ReviewStatus",
+    "Dim_Unit",
+    "Dim_Lineage"
+   ],
+   "daxMeasure": "Fill Rate = DIVIDE ( COUNTA ( Column ), COUNTROWS ( Table ) )",
+   "interaction": [
+    "Tooltip"
+   ],
+   "tooltip": [
+    "Level",
+    "Fill rate",
+    "Distinct values",
+    "Status"
+   ],
+   "conditionalFormatting": [
+    "0% → merah BLOCKED",
+    "> 0% → hijau SIAP"
+   ],
+   "dataValidation": [
+    "Province 0%",
+    "Indicator Type 0%",
+    "Workbook Version 0%"
+   ],
+   "businessRules": [
+    "Rantai drill dimulai dari Zone selama Province belum tersedia"
+   ],
+   "notes": "",
+   "blocked": false
+  },
+  {
+   "id": "bullet-zone",
+   "page": 4,
+   "visualName": "Zone vs National Threshold",
+   "visualType": "Bullet Chart",
+   "powerBIVisual": "KPI Visual",
+   "dataSource": [
+    "Fact_Indicator_Result"
+   ],
+   "grain": "Zone Level",
+   "dimensions": [
+    "Zone"
+   ],
+   "measures": [
+    "% Meet Threshold",
+    "Weighted Threshold %"
+   ],
+   "relationships": [
+    "Dim_Zone",
+    "Fact_Indicator_Result"
+   ],
+   "daxMeasure": "Zone Bullet Value = [% Meet Threshold]\nZone Bullet Target = CALCULATE ( [Weighted Threshold %], ALL ( Dim_Zone ) )",
+   "interaction": [
+    "Cross Filter",
+    "Tooltip"
+   ],
+   "tooltip": [
+    "Zone",
+    "AP count",
+    "Cells assessable",
+    "Meet",
+    "Not measured",
+    "% Meet",
+    "National threshold"
+   ],
+   "conditionalFormatting": [
+    "Bar melewati garis target → hijau",
+    "Tidak melewati → merah"
+   ],
+   "dataValidation": [
+    "DenominatorLOP = 0 → Not Measured, bukan 0%",
+    "Threshold = 0 → No Threshold, dikeluarkan dari KPI meet",
+    "EvaluationLOP > 1 → Outlier, dikeluarkan dari rata-rata",
+    "Province NOT_AVAILABLE di sumber → diturunkan dari AP Name",
+    "Baris IsNational dikeluarkan dari agregasi level AP"
+   ],
+   "businessRules": [
+    "Achievement hanya dihitung bila DenominatorLOP > 0",
+    "Sel Not Measured tidak dihitung sebagai 0%",
+    "Meet threshold sadar polaritas: LowerIsBetter membalik tanda gap",
+    "Sel Outlier (> 100%) tidak dipakai untuk rata-rata dan ranking",
+    "8 indikator berthreshold 0 dikeluarkan dari % Meet Threshold",
+    "Bullet chart dipilih karena membandingkan satu nilai terhadap satu target"
+   ],
+   "notes": "",
+   "blocked": false
+  },
+  {
+   "id": "kpi-oc",
+   "page": 5,
+   "visualName": "OC Summary Cards",
+   "visualType": "Card",
+   "powerBIVisual": "Multi-row Card",
+   "dataSource": [
+    "Fact_Indicator_Result"
+   ],
+   "grain": "Outcome Level",
+   "dimensions": [
+    "OC"
+   ],
+   "measures": [
+    "% Meet Threshold",
+    "Count Indicator",
+    "Cells Assessable",
+    "Cells Not Measured"
+   ],
+   "relationships": [
+    "Fact_Indicator_Result",
+    "Dim_Indicator",
+    "Dim_AP",
+    "Dim_Outcome",
+    "Dim_Date"
+   ],
+   "daxMeasure": "% Meet Threshold (OC) = [% Meet Threshold]  // konteks Outcome",
+   "interaction": [
+    "Cross Filter"
+   ],
+   "tooltip": [
+    "OC",
+    "Indicator count",
+    "Meet",
+    "Below",
+    "Not measured"
+   ],
+   "conditionalFormatting": [
+    "Aksen warna tetap per OC"
+   ],
+   "dataValidation": [
+    "DenominatorLOP = 0 → Not Measured, bukan 0%",
+    "Threshold = 0 → No Threshold, dikeluarkan dari KPI meet",
+    "EvaluationLOP > 1 → Outlier, dikeluarkan dari rata-rata",
+    "Province NOT_AVAILABLE di sumber → diturunkan dari AP Name",
+    "Baris IsNational dikeluarkan dari agregasi level AP"
+   ],
+   "businessRules": [
+    "Achievement hanya dihitung bila DenominatorLOP > 0",
+    "Sel Not Measured tidak dihitung sebagai 0%",
+    "Meet threshold sadar polaritas: LowerIsBetter membalik tanda gap",
+    "Sel Outlier (> 100%) tidak dipakai untuk rata-rata dan ranking",
+    "8 indikator berthreshold 0 dikeluarkan dari % Meet Threshold"
+   ],
+   "notes": "",
+   "blocked": false
+  },
+  {
+   "id": "bullet-oc-indicator",
+   "page": 5,
+   "visualName": "Indicator Bullet by Outcome",
+   "visualType": "Bullet Chart",
+   "powerBIVisual": "KPI Visual",
+   "dataSource": [
+    "Fact_Indicator_Result"
+   ],
+   "grain": "Indicator Level",
+   "dimensions": [
+    "OC",
+    "Indicator"
+   ],
+   "measures": [
+    "Average Achievement",
+    "Threshold %",
+    "Average Baseline",
+    "Cells Meeting"
+   ],
+   "relationships": [
+    "Fact_Indicator_Result",
+    "Dim_Indicator",
+    "Dim_AP",
+    "Dim_Outcome",
+    "Dim_Date"
+   ],
+   "daxMeasure": "Bullet Value  = [Average Achievement]\nBullet Target = [Threshold %]\nBullet Marker = [Average Baseline]",
+   "interaction": [
+    "Cross Filter",
+    "Tooltip",
+    "Drill Through"
+   ],
+   "tooltip": [
+    "Indicator",
+    "Evaluation",
+    "Threshold",
+    "Baseline",
+    "Meet/Assessable",
+    "Polarity"
+   ],
+   "conditionalFormatting": [
+    "Evaluation >= Threshold → hijau",
+    "< Threshold → merah",
+    "Tidak diukur → pola diagonal"
+   ],
+   "dataValidation": [
+    "DenominatorLOP = 0 → Not Measured, bukan 0%",
+    "Threshold = 0 → No Threshold, dikeluarkan dari KPI meet",
+    "EvaluationLOP > 1 → Outlier, dikeluarkan dari rata-rata",
+    "Province NOT_AVAILABLE di sumber → diturunkan dari AP Name",
+    "Baris IsNational dikeluarkan dari agregasi level AP"
+   ],
+   "businessRules": [
+    "Achievement hanya dihitung bila DenominatorLOP > 0",
+    "Sel Not Measured tidak dihitung sebagai 0%",
+    "Meet threshold sadar polaritas: LowerIsBetter membalik tanda gap",
+    "Sel Outlier (> 100%) tidak dipakai untuk rata-rata dan ranking",
+    "8 indikator berthreshold 0 dikeluarkan dari % Meet Threshold",
+    "Small multiples memakai skala X identik 0–100% di keempat panel"
+   ],
+   "notes": "",
+   "blocked": false
+  },
+  {
+   "id": "trend-oc",
+   "page": 5,
+   "visualName": "Trend per Outcome FY26 to FY30",
+   "visualType": "Line Chart",
+   "powerBIVisual": "Line Chart / Ribbon Chart",
+   "dataSource": [
+    "Fact_Indicator_Result",
+    "Dim_Date"
+   ],
+   "grain": "Outcome x Fiscal Year",
+   "dimensions": [
+    "OC",
+    "FY"
+   ],
+   "measures": [
+    "% Meet Threshold",
+    "Average Achievement"
+   ],
+   "relationships": [
+    "Fact_Indicator_Result",
+    "Dim_Indicator",
+    "Dim_AP",
+    "Dim_Outcome",
+    "Dim_Date"
+   ],
+   "daxMeasure": "// Membutuhkan minimal 2 titik pengukuran\nAchievement YoY = [Average Achievement]\n    - CALCULATE ( [Average Achievement], PREVIOUSYEAR ( Dim_Date[Date] ) )",
+   "interaction": [
+    "Cross Filter",
+    "Tooltip"
+   ],
+   "tooltip": [
+    "OC",
+    "FY",
+    "Achievement",
+    "Change vs previous FY"
+   ],
+   "conditionalFormatting": [
+    "Naik → hijau",
+    "Turun → merah"
+   ],
+   "dataValidation": [
+    "BLOCKED: kolom Year hanya memuat FY30 (468 dari 468 baris)"
+   ],
+   "businessRules": [
+    "Trend tidak boleh dirender dari satu titik pengukuran"
+   ],
+   "notes": "Diblokir. Dim_Date sudah disiapkan agar FY26 dapat di-append.",
+   "blocked": true
+  },
+  {
+   "id": "scatter-quadrant",
+   "page": 6,
+   "visualName": "Quadrant Analysis Baseline x Evaluation",
+   "visualType": "Scatter Quadrant",
+   "powerBIVisual": "Scatter Chart",
+   "dataSource": [
+    "Fact_Indicator_Result"
+   ],
+   "grain": "Indicator x AP Level",
+   "dimensions": [
+    "Indicator",
+    "Area Program",
+    "Zone",
+    "OC"
+   ],
+   "measures": [
+    "Average Baseline",
+    "Average Achievement",
+    "Threshold %",
+    "Quadrant"
+   ],
+   "relationships": [
+    "Fact_Indicator_Result",
+    "Dim_Indicator",
+    "Dim_AP",
+    "Dim_Outcome",
+    "Dim_Date",
+    "Dim_Zone"
+   ],
+   "daxMeasure": "Quadrant =\nVAR B = [Average Baseline] * 100\nVAR E = [Average Achievement] * 100\nRETURN SWITCH ( TRUE (),\n    B >= 50 && E >= 50, \"Q1 Sustain\",\n    B <  50 && E >= 50, \"Q2 Improved\",\n    B <  50 && E <  50, \"Q3 Priority\",\n    \"Q4 Regression\" )",
+   "interaction": [
+    "Cross Highlight",
+    "Lasso Select",
+    "Tooltip",
+    "Drill Through"
+   ],
+   "tooltip": [
+    "Indicator",
+    "AP",
+    "Zone",
+    "Baseline",
+    "Evaluation",
+    "Threshold",
+    "Gap",
+    "Quadrant"
+   ],
+   "conditionalFormatting": [
+    "Meet threshold → hijau",
+    "Below → merah",
+    "Di bawah garis diagonal → tandai untuk audit data"
+   ],
+   "dataValidation": [
+    "DenominatorLOP = 0 → Not Measured, bukan 0%",
+    "Threshold = 0 → No Threshold, dikeluarkan dari KPI meet",
+    "EvaluationLOP > 1 → Outlier, dikeluarkan dari rata-rata",
+    "Province NOT_AVAILABLE di sumber → diturunkan dari AP Name",
+    "Baris IsNational dikeluarkan dari agregasi level AP"
+   ],
+   "businessRules": [
+    "Achievement hanya dihitung bila DenominatorLOP > 0",
+    "Sel Not Measured tidak dihitung sebagai 0%",
+    "Meet threshold sadar polaritas: LowerIsBetter membalik tanda gap",
+    "Sel Outlier (> 100%) tidak dipakai untuk rata-rata dan ranking",
+    "8 indikator berthreshold 0 dikeluarkan dari % Meet Threshold",
+    "Kuadran adalah pola teramati, bukan penilaian kinerja AP"
+   ],
+   "notes": "",
+   "blocked": false
+  },
+  {
+   "id": "waterfall-gap",
+   "page": 6,
+   "visualName": "Waterfall Baseline to Evaluation",
+   "visualType": "Waterfall",
+   "powerBIVisual": "Waterfall Chart",
+   "dataSource": [
+    "Fact_Indicator_Result"
+   ],
+   "grain": "Outcome Level",
+   "dimensions": [
+    "OC"
+   ],
+   "measures": [
+    "Average Baseline",
+    "Average Achievement",
+    "Weighted Contribution"
+   ],
+   "relationships": [
+    "Fact_Indicator_Result",
+    "Dim_Indicator",
+    "Dim_AP",
+    "Dim_Outcome",
+    "Dim_Date"
+   ],
+   "daxMeasure": "Weighted Contribution =\nVAR NAll   = CALCULATE ( COUNTROWS ( Fact_Indicator_Result ),\n                 ALL ( Dim_Outcome ), Fact_Indicator_Result[IsAssessable] = TRUE () )\nVAR NOc    = [Cells Assessable]\nVAR DeltaOc = [Average Achievement] - [Average Baseline]\nRETURN DeltaOc * DIVIDE ( NOc, NAll ) * 100",
+   "interaction": [
+    "Cross Filter",
+    "Tooltip"
+   ],
+   "tooltip": [
+    "OC",
+    "Raw delta pp",
+    "Weighted contribution pp",
+    "Cells assessable"
+   ],
+   "conditionalFormatting": [
+    "Kontribusi positif → warna OC",
+    "Negatif → merah"
+   ],
+   "dataValidation": [
+    "DenominatorLOP = 0 → Not Measured, bukan 0%",
+    "Threshold = 0 → No Threshold, dikeluarkan dari KPI meet",
+    "EvaluationLOP > 1 → Outlier, dikeluarkan dari rata-rata",
+    "Province NOT_AVAILABLE di sumber → diturunkan dari AP Name",
+    "Baris IsNational dikeluarkan dari agregasi level AP"
+   ],
+   "businessRules": [
+    "Achievement hanya dihitung bila DenominatorLOP > 0",
+    "Sel Not Measured tidak dihitung sebagai 0%",
+    "Meet threshold sadar polaritas: LowerIsBetter membalik tanda gap",
+    "Sel Outlier (> 100%) tidak dipakai untuk rata-rata dan ranking",
+    "8 indikator berthreshold 0 dikeluarkan dari % Meet Threshold",
+    "Kontribusi dibobot jumlah sel agar total rekonsiliasi dengan rata-rata evaluasi",
+    "Nilai > 100% dipangkas ke 100% sebelum dirata-rata"
+   ],
+   "notes": "",
+   "blocked": false
+  },
+  {
+   "id": "table-quadrant-action",
+   "page": 6,
+   "visualName": "Tindak Lanjut per Kuadran",
+   "visualType": "Table",
+   "powerBIVisual": "Table Visual",
+   "dataSource": [
+    "Fact_Indicator_Result"
+   ],
+   "grain": "Quadrant Level",
+   "dimensions": [
+    "Quadrant"
+   ],
+   "measures": [
+    "Cells Assessable"
+   ],
+   "relationships": [
+    "Fact_Indicator_Result",
+    "Dim_Indicator",
+    "Dim_AP",
+    "Dim_Outcome",
+    "Dim_Date"
+   ],
+   "daxMeasure": "Cells by Quadrant = CALCULATE ( COUNTROWS ( Fact_Indicator_Result ) )",
+   "interaction": [
+    "Cross Filter",
+    "Drill Through ke halaman 3"
+   ],
+   "tooltip": [
+    "Quadrant",
+    "Cells",
+    "Action",
+    "Owner"
+   ],
+   "conditionalFormatting": [
+    "Warna baris mengikuti kuadran"
+   ],
+   "dataValidation": [],
+   "businessRules": [
+    "Setiap kuadran memiliki pemilik tindak lanjut yang ditetapkan"
+   ],
+   "notes": "",
+   "blocked": false
+  },
+  {
+   "id": "small-multiples-zone",
+   "page": 6,
+   "visualName": "Distribusi Kuadran per Zone",
+   "visualType": "Small Multiples",
+   "powerBIVisual": "Scatter Chart (Small Multiples)",
+   "dataSource": [
+    "Fact_Indicator_Result"
+   ],
+   "grain": "Zone x Indicator x AP",
+   "dimensions": [
+    "Zone",
+    "Area Program",
+    "Indicator"
+   ],
+   "measures": [
+    "Average Baseline",
+    "Average Achievement",
+    "% Meet Threshold"
+   ],
+   "relationships": [
+    "Fact_Indicator_Result",
+    "Dim_Indicator",
+    "Dim_AP",
+    "Dim_Outcome",
+    "Dim_Date",
+    "Dim_Zone"
+   ],
+   "daxMeasure": "Sama dengan Quadrant, dievaluasi pada konteks Zone",
+   "interaction": [
+    "Cross Filter",
+    "Sync Slicer"
+   ],
+   "tooltip": [
+    "Zone",
+    "Cells",
+    "% Meet",
+    "Quadrant distribution"
+   ],
+   "conditionalFormatting": [
+    "Warna titik mengikuti Zone"
+   ],
+   "dataValidation": [],
+   "businessRules": [
+    "Skala X dan Y identik di keempat panel agar posisi antar zona dapat dibandingkan"
+   ],
+   "notes": "",
+   "blocked": false
+  },
+  {
+   "id": "kpi-dq",
+   "page": 7,
+   "visualName": "Data Quality Cards",
+   "visualType": "Card",
+   "powerBIVisual": "Card Visual",
+   "dataSource": [
+    "Fact_Indicator_Result",
+    "Dim_Indicator",
+    "Dim_AP",
+    "Dim_Zone",
+    "Dim_Province",
+    "Dim_Outcome",
+    "Dim_Date",
+    "Dim_MeasurementStatus",
+    "Dim_ReviewStatus",
+    "Dim_Unit",
+    "Dim_Lineage"
+   ],
+   "grain": "Dataset Level",
+   "dimensions": [
+    "Column"
+   ],
+   "measures": [
+    "Measurement Coverage %",
+    "Empty Columns",
+    "Duplicate Rows",
+    "Outlier Count"
+   ],
+   "relationships": [
+    "Fact_Indicator_Result",
+    "Dim_Indicator",
+    "Dim_AP",
+    "Dim_Zone",
+    "Dim_Province",
+    "Dim_Outcome",
+    "Dim_Date",
+    "Dim_MeasurementStatus",
+    "Dim_ReviewStatus",
+    "Dim_Unit",
+    "Dim_Lineage"
+   ],
+   "daxMeasure": "Measurement Coverage % =\nDIVIDE (\n    CALCULATE ( COUNTROWS ( Fact_Indicator_Result ),\n        Fact_Indicator_Result[IsMeasured] = TRUE () ),\n    CALCULATE ( COUNTROWS ( Fact_Indicator_Result ),\n        Fact_Indicator_Result[IsNational] = FALSE () ) )",
+   "interaction": [
+    "Cross Filter"
+   ],
+   "tooltip": [
+    "Metric",
+    "Value",
+    "Threshold",
+    "Severity"
+   ],
+   "conditionalFormatting": [
+    "Coverage < 80% → merah",
+    "Empty columns > 0 → merah"
+   ],
+   "dataValidation": [
+    "Province, Indicator Type, Workbook Version terisi 0%"
+   ],
+   "businessRules": [
+    "Halaman ini bertindak sebagai gate: sel bermasalah tidak boleh disimpulkan"
+   ],
+   "notes": "",
+   "blocked": false
+  },
+  {
+   "id": "heatmap-column-fill",
+   "page": 7,
+   "visualName": "Kelengkapan Kolom",
+   "visualType": "Heatmap Matrix",
+   "powerBIVisual": "Matrix Visual",
+   "dataSource": [
+    "Meta_ColumnProfile"
+   ],
+   "grain": "Column Level",
+   "dimensions": [
+    "Column Name"
+   ],
+   "measures": [
+    "Fill Rate",
+    "Distinct Count"
+   ],
+   "relationships": [
+    "Meta_ColumnProfile"
+   ],
+   "daxMeasure": "Fill Rate = DIVIDE ( [Non Blank Rows], [Total Rows] )",
+   "interaction": [
+    "Cross Filter"
+   ],
+   "tooltip": [
+    "Column",
+    "Fill rate",
+    "Distinct count",
+    "Data type"
+   ],
+   "conditionalFormatting": [
+    "0% → merah",
+    "< 100% → amber",
+    "100% → hijau",
+    "Distinct = 1 → tandai kolom konstan"
+   ],
+   "dataValidation": [
+    "Kolom konstan: Unit, Year, Mapping Status"
+   ],
+   "businessRules": [
+    "Kolom kosong 100% tidak di-load ke model"
+   ],
+   "notes": "",
+   "blocked": false
+  },
+  {
+   "id": "table-duplicates",
+   "page": 7,
+   "visualName": "Nilai Identik pada Indikator Berbeda",
+   "visualType": "Table",
+   "powerBIVisual": "Table Visual",
+   "dataSource": [
+    "Fact_Indicator_Result"
+   ],
+   "grain": "AP x Numerator x Denominator",
+   "dimensions": [
+    "Area Program",
+    "Indicator"
+   ],
+   "measures": [
+    "Duplicate Cluster Count",
+    "Duplicate Row Count"
+   ],
+   "relationships": [
+    "Fact_Indicator_Result",
+    "Dim_AP",
+    "Dim_Indicator"
+   ],
+   "daxMeasure": "Duplicate Row Count =\nCOUNTROWS (\n    FILTER (\n        SUMMARIZE ( Fact_Indicator_Result,\n            Fact_Indicator_Result[APKey],\n            Fact_Indicator_Result[NumeratorLOP],\n            Fact_Indicator_Result[DenominatorLOP],\n            \"Cnt\", COUNTROWS ( Fact_Indicator_Result ) ),\n        [Cnt] > 1 && Fact_Indicator_Result[DenominatorLOP] > 0 ) )",
+   "interaction": [
+    "Drill Through ke source cell",
+    "Tooltip"
+   ],
+   "tooltip": [
+    "AP",
+    "Numerator",
+    "Denominator",
+    "Indicators colliding",
+    "Source sheet",
+    "Source range"
+   ],
+   "conditionalFormatting": [
+    "Klaster duplikat → baris merah"
+   ],
+   "dataValidation": [
+    "25 baris di 6 AP bernilai identik untuk indikator berbeda"
+   ],
+   "businessRules": [
+    "Sel dalam klaster duplikat ditandai tidak dapat dipakai sampai rekonsiliasi selesai"
+   ],
+   "notes": "",
+   "blocked": false
+  },
+  {
+   "id": "kpi-coverage",
+   "page": 7,
+   "visualName": "Workbook Formula dan Source Coverage",
+   "visualType": "Card",
+   "powerBIVisual": "Multi-row Card",
+   "dataSource": [
+    "Dim_Lineage"
+   ],
+   "grain": "Source Sheet Level",
+   "dimensions": [
+    "Source Sheet",
+    "Source Range"
+   ],
+   "measures": [
+    "Formula Coverage %",
+    "IFERROR Pattern Count",
+    "Source Sheet Count"
+   ],
+   "relationships": [
+    "Dim_Lineage",
+    "Fact_Indicator_Result"
+   ],
+   "daxMeasure": "IFERROR Pattern Count =\nCALCULATE ( COUNTROWS ( Fact_Indicator_Result ),\n    CONTAINSSTRING ( RELATED ( Dim_Lineage[EvaluationFormula] ), \"IFERROR\" ) )",
+   "interaction": [
+    "Tooltip"
+   ],
+   "tooltip": [
+    "Metric",
+    "Value",
+    "Interpretation"
+   ],
+   "conditionalFormatting": [
+    "Pola IFERROR → merah karena mengubah data hilang menjadi 0"
+   ],
+   "dataValidation": [
+    "466 dari 468 baris memakai IFERROR(...,0)"
+   ],
+   "businessRules": [
+    "Pola IFERROR(...,0) harus diganti menjadi BLANK() di workbook sumber"
+   ],
+   "notes": "",
+   "blocked": false
+  },
+  {
+   "id": "table-issues",
+   "page": 7,
+   "visualName": "Issue Register",
+   "visualType": "Table",
+   "powerBIVisual": "Table Visual",
+   "dataSource": [
+    "Meta_IssueRegister"
+   ],
+   "grain": "Issue Level",
+   "dimensions": [
+    "Severity",
+    "Finding"
+   ],
+   "measures": [
+    "Issue Count by Severity"
+   ],
+   "relationships": [
+    "Meta_IssueRegister"
+   ],
+   "daxMeasure": "Issue Count = COUNTROWS ( Meta_IssueRegister )",
+   "interaction": [
+    "Cross Filter",
+    "Export to Excel"
+   ],
+   "tooltip": [
+    "Severity",
+    "Finding",
+    "Impact",
+    "Action",
+    "Owner",
+    "Blocking"
+   ],
+   "conditionalFormatting": [
+    "KRITIS merah",
+    "TINGGI amber",
+    "SEDANG abu"
+   ],
+   "dataValidation": [],
+   "businessRules": [
+    "Issue KRITIS memblokir rilis model Power BI"
+   ],
+   "notes": "",
+   "blocked": false
+  }
+ ]
+}

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIM+ FY30 — Interactive Dashboard Specification</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ══════════════════ NAVIGATION SIDEBAR ══════════════════ -->
+<nav id="sidebar" aria-label="Navigasi halaman">
+  <div class="brand" title="AIM+ FY30">
+    <svg viewBox="0 0 28 28" width="28" height="28" aria-hidden="true">
+      <rect width="28" height="28" rx="8" fill="#FF5A1F"/>
+      <path d="M7 20 L14 9 L21 20" fill="none" stroke="#fff" stroke-width="2.4"
+            stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <ul id="navList"></ul>
+  <button id="metaToggle" class="nav-btn" title="Metadata inspector" aria-label="Buka metadata inspector">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <line x1="12" y1="11" x2="12" y2="17" stroke="currentColor" stroke-width="1.9"
+            stroke-linecap="round"/>
+      <circle cx="12" cy="7.6" r="1.3" fill="currentColor"/>
+    </svg>
+  </button>
+</nav>
+
+<!-- ══════════════════ HEADER ══════════════════ -->
+<header id="appHeader">
+  <div class="hdr-left">
+    <h1>AIM+ FY30 — Log Data vs Setting Target</h1>
+    <p>Wahana Visi Indonesia · Interactive Dashboard Specification · sumber:
+       Log_data_AIM__vs_Setting_Target.xlsx</p>
+  </div>
+  <div class="hdr-right">
+    <span class="badge badge-amber" id="rowBadge">468 baris</span>
+    <span class="badge badge-amber">PROTOTIPE — REFERENSI IMPLEMENTASI POWER BI</span>
+  </div>
+</header>
+
+<!-- ══════════════════ PAGE TITLE ══════════════════ -->
+<div id="pageTitle">
+  <div>
+    <h2 id="ptName">—</h2>
+    <p id="ptPurpose">—</p>
+  </div>
+  <div id="ptPersona" class="persona-wrap"></div>
+</div>
+
+<!-- ══════════════════ SLICER BAR ══════════════════ -->
+<section id="slicerBar" aria-label="Panel filter">
+  <span class="slicer-label">SLICER</span>
+  <div id="slicers"></div>
+  <button id="clearFilters" class="btn-link">Clear all slicers</button>
+</section>
+
+<!-- ══════════════════ FILTER STATE STRIP ══════════════════ -->
+<div id="filterState" aria-live="polite"></div>
+
+<!-- ══════════════════ PAGE CANVAS ══════════════════ -->
+<main id="canvas">
+  <section class="page" id="page-executive"></section>
+  <section class="page" id="page-indicator"></section>
+  <section class="page" id="page-areaprogram"></section>
+  <section class="page" id="page-province"></section>
+  <section class="page" id="page-oc"></section>
+  <section class="page" id="page-gap"></section>
+  <section class="page" id="page-dataquality"></section>
+</main>
+
+<!-- ══════════════════ FOOTER ══════════════════ -->
+<footer id="appFooter">
+  <span>Prototipe referensi implementasi Power BI. Nilai berasal dari log data AIM+ yang diunggah
+        dan bukan hasil resmi WVI. FY30 adalah satu titik pengukuran, bukan bukti dampak atau
+        atribusi.</span>
+  <span id="footRight">—</span>
+</footer>
+
+<!-- ══════════════════ TOOLTIP ══════════════════ -->
+<div id="tooltip" role="tooltip" aria-hidden="true"></div>
+
+<!-- ══════════════════ METADATA INSPECTOR DRAWER ══════════════════ -->
+<aside id="metaDrawer" aria-label="Metadata visual" aria-hidden="true">
+  <div class="drawer-head">
+    <div>
+      <span class="drawer-kicker">POWER BI METADATA</span>
+      <h3 id="mdName">Pilih visual</h3>
+      <p id="mdSub">Klik ikon ⓘ pada judul visual mana pun.</p>
+    </div>
+    <button id="metaClose" aria-label="Tutup">&times;</button>
+  </div>
+  <div id="mdBody"></div>
+</aside>
+<div id="drawerScrim" hidden></div>
+
+<script src="script.js"></script>
+</body>
+</html>
