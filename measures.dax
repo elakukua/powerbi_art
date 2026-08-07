@@ -1,0 +1,647 @@
+// ═══════════════════════════════════════════════════════════════════════════
+//  AIM+ FY30 — Katalog Measure DAX
+//  Model: Fact_Indicator_Result (grain Indicator x AP x FY) + Fact_National
+//  Kelompok: KPI · Aggregation · Variance & Gap · Threshold · Ranking ·
+//            Tooltip · Conditional Formatting
+//
+//  PRINSIP YANG MENGIKAT
+//  1. EvaluationLOP dan Baseline TIDAK diambil dari kolom tersimpan. Selalu
+//     dihitung ulang pada konteks filter, karena rata-rata dari rasio bukan
+//     rasio dari total.
+//  2. Sel tidak diukur mengembalikan BLANK, tidak pernah 0.
+//  3. Gap sadar polaritas. LowerIsBetter membalik tanda.
+//  4. % Meet Threshold hanya dihitung pada sel IsAssessable.
+// ═══════════════════════════════════════════════════════════════════════════
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  01 · KPI MEASURES
+// ═══════════════════════════════════════════════════════════════════════════
+
+Count Indicator =
+DISTINCTCOUNT ( Dim_Indicator[IndicatorKey] )
+
+Count Indicator With Data =
+CALCULATE (
+    DISTINCTCOUNT ( Fact_Indicator_Result[IndicatorKey] ),
+    Fact_Indicator_Result[IsMeasured] = TRUE ()
+)
+
+Count Indicator No Data =
+[Count Indicator] - [Count Indicator With Data]
+
+Count AP =
+CALCULATE (
+    DISTINCTCOUNT ( Dim_AP[APKey] ),
+    Dim_AP[APKey] <> "ID-NATIONAL"
+)
+
+Count Zone =
+DISTINCTCOUNT ( Dim_Zone[Zone] )
+
+Cells Total =
+COUNTROWS ( Fact_Indicator_Result )
+
+Cells Measured =
+CALCULATE ( [Cells Total], Fact_Indicator_Result[IsMeasured] = TRUE () )
+
+Cells Not Measured =
+CALCULATE ( [Cells Total], Fact_Indicator_Result[IsMeasured] = FALSE () )
+
+Cells No Threshold =
+CALCULATE (
+    [Cells Total],
+    Fact_Indicator_Result[IsMeasured] = TRUE (),
+    Fact_Indicator_Result[HasThreshold] = FALSE ()
+)
+
+Cells Outlier =
+CALCULATE ( [Cells Total], Fact_Indicator_Result[IsOutlier] = TRUE () )
+
+-- Dasar seluruh KPI pencapaian. Hanya sel yang benar-benar dapat dinilai.
+Cells Assessable =
+CALCULATE ( [Cells Total], Fact_Indicator_Result[IsAssessable] = TRUE () )
+
+Cells Meeting =
+CALCULATE (
+    [Cells Total],
+    Fact_Indicator_Result[IsAssessable] = TRUE (),
+    Fact_Indicator_Result[Meet] = TRUE ()
+)
+
+Cells Below =
+[Cells Assessable] - [Cells Meeting]
+
+% Meet Threshold =
+DIVIDE ( [Cells Meeting], [Cells Assessable] )
+
+% Below Threshold =
+IF ( NOT ISBLANK ( [% Meet Threshold] ), 1 - [% Meet Threshold] )
+
+Measurement Coverage % =
+DIVIDE ( [Cells Measured], [Cells Total] )
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  02 · AGGREGATION MEASURES
+// ═══════════════════════════════════════════════════════════════════════════
+
+Numerator LOP =
+SUM ( Fact_Indicator_Result[NumeratorLOP] )
+
+Denominator LOP =
+SUM ( Fact_Indicator_Result[DenominatorLOP] )
+
+Numerator Baseline =
+SUM ( Fact_Indicator_Result[NumeratorBaseline] )
+
+Denominator Baseline =
+SUM ( Fact_Indicator_Result[DenominatorBaseline] )
+
+-- Evaluasi pada satu sel. BLANK bila denominator kosong.
+Evaluation LOP % =
+VAR Dn = [Denominator LOP]
+RETURN
+    IF ( Dn > 0, DIVIDE ( [Numerator LOP], Dn ) )
+
+Baseline % =
+VAR Dn = [Denominator Baseline]
+RETURN
+    IF ( Dn > 0, DIVIDE ( [Numerator Baseline], Dn ) )
+
+-- Rata-rata dari rasio per sel. Dipakai untuk "Average Evaluation".
+-- Outlier dikeluarkan agar 7 sel > 100% tidak mendistorsi.
+Average Achievement =
+AVERAGEX (
+    FILTER (
+        Fact_Indicator_Result,
+        Fact_Indicator_Result[IsMeasured] = TRUE ()
+            && Fact_Indicator_Result[IsOutlier] = FALSE ()
+    ),
+    DIVIDE ( Fact_Indicator_Result[NumeratorLOP], Fact_Indicator_Result[DenominatorLOP] )
+)
+
+Average Baseline =
+AVERAGEX (
+    FILTER (
+        Fact_Indicator_Result,
+        Fact_Indicator_Result[DenominatorBaseline] > 0
+            && Fact_Indicator_Result[BaselineRatio] <= 1
+    ),
+    Fact_Indicator_Result[BaselineRatio]
+)
+
+-- Rollup berbobot denominator. Dipakai gauge nasional.
+-- Numerator dipangkas ke denominator agar outlier tidak menaikkan hasil.
+Weighted Achievement % =
+VAR T = FILTER ( Fact_Indicator_Result, Fact_Indicator_Result[IsAssessable] = TRUE () )
+RETURN
+    DIVIDE (
+        SUMX ( T, MIN ( Fact_Indicator_Result[NumeratorLOP],
+                        Fact_Indicator_Result[DenominatorLOP] ) ),
+        SUMX ( T, Fact_Indicator_Result[DenominatorLOP] )
+    )
+
+Sum Denominator =
+CALCULATE ( [Denominator LOP], Fact_Indicator_Result[IsAssessable] = TRUE () )
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  03 · THRESHOLD MEASURES
+// ═══════════════════════════════════════════════════════════════════════════
+
+Threshold % =
+AVERAGE ( Fact_Indicator_Result[Threshold] )
+
+Threshold Std % =
+MAX ( Dim_Indicator[ThresholdStd] )
+
+Has Threshold =
+NOT ISBLANK ( [Threshold %] ) && [Threshold %] > 0
+
+-- Threshold nasional berbobot denominator. Garis target pada gauge.
+Weighted Threshold % =
+VAR T = FILTER ( Fact_Indicator_Result, Fact_Indicator_Result[IsAssessable] = TRUE () )
+RETURN
+    DIVIDE (
+        SUMX ( T, Fact_Indicator_Result[Threshold] * Fact_Indicator_Result[DenominatorLOP] ),
+        SUMX ( T, Fact_Indicator_Result[DenominatorLOP] )
+    )
+
+National Weighted Threshold % =
+CALCULATE ( [Weighted Threshold %], ALL ( Dim_Zone ), ALL ( Dim_AP ), ALL ( Dim_Outcome ) )
+
+Target =
+[Threshold %]
+
+Indicator With Zero Threshold =
+CALCULATE (
+    DISTINCTCOUNT ( Fact_Indicator_Result[IndicatorKey] ),
+    Fact_Indicator_Result[HasThreshold] = FALSE (),
+    Fact_Indicator_Result[IsMeasured] = TRUE ()
+)
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  04 · VARIANCE & GAP MEASURES
+// ═══════════════════════════════════════════════════════════════════════════
+
+-- Gap sadar polaritas. Nilai positif SELALU berarti lebih baik.
+Gap pp =
+VAR Pol = SELECTEDVALUE ( Dim_Indicator[Polarity], "HigherIsBetter" )
+VAR E   = [Average Achievement]
+VAR T   = [Threshold %]
+VAR Raw = ( E - T ) * 100
+RETURN
+    IF (
+        NOT ISBLANK ( E ) && NOT ISBLANK ( T ) && T > 0,
+        IF ( Pol = "LowerIsBetter", -1 * Raw, Raw )
+    )
+
+Gap to Threshold pp =
+( [Weighted Achievement %] - [Weighted Threshold %] ) * 100
+
+Gap vs Baseline pp =
+( [Average Achievement] - [Average Baseline] ) * 100
+
+-- Kontribusi berbobot untuk waterfall. Total seluruh outcome rekonsiliasi
+-- dengan selisih rata-rata baseline ke rata-rata evaluasi.
+Weighted Contribution pp =
+VAR NAll =
+    CALCULATE (
+        [Cells Assessable],
+        ALL ( Dim_Outcome ), ALL ( Dim_Indicator )
+    )
+VAR NOc = [Cells Assessable]
+VAR DeltaOc = [Average Achievement] - [Average Baseline]
+RETURN
+    DeltaOc * DIVIDE ( NOc, NAll ) * 100
+
+Waterfall Check =
+VAR Start = CALCULATE ( [Average Baseline], ALL ( Dim_Outcome ) )
+VAR Total = SUMX ( VALUES ( Dim_Outcome[OC] ), [Weighted Contribution pp] )
+RETURN Start * 100 + Total
+
+-- Kuadran baseline x evaluasi, potong di 50%.
+Quadrant =
+VAR B = [Average Baseline] * 100
+VAR E = [Average Achievement] * 100
+RETURN
+    SWITCH (
+        TRUE (),
+        ISBLANK ( B ) || ISBLANK ( E ), BLANK (),
+        B >= 50 && E >= 50, "Q1 Sustain",
+        B <  50 && E >= 50, "Q2 Improved",
+        B <  50 && E <  50, "Q3 Priority",
+        "Q4 Regression"
+    )
+
+Cells by Quadrant =
+CALCULATE ( [Cells Assessable], ALLEXCEPT ( Fact_Indicator_Result, Dim_Outcome ) )
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  05 · RANKING MEASURES
+// ═══════════════════════════════════════════════════════════════════════════
+
+-- AP dengan sel assessable terlalu sedikit dikeluarkan dari peringkat,
+-- agar AP dengan 1–2 sel tidak muncul di puncak.
+Min Cells For Ranking = 3
+
+Rank AP =
+IF (
+    [Cells Assessable] >= [Min Cells For Ranking],
+    RANKX ( ALLSELECTED ( Dim_AP[AP] ), [% Meet Threshold], , DESC, DENSE )
+)
+
+Rank AP Asc =
+IF (
+    [Cells Assessable] >= [Min Cells For Ranking],
+    RANKX ( ALLSELECTED ( Dim_AP[AP] ), [% Meet Threshold], , ASC, DENSE )
+)
+
+Rank Indicator =
+RANKX ( ALLSELECTED ( Dim_Indicator[IndicatorCode] ), [% Meet Threshold], , DESC, DENSE )
+
+Is Top N AP =
+VAR N = SELECTEDVALUE ( Param_TopN[TopN], 8 )
+RETURN IF ( [Rank AP] <= N, 1, 0 )
+
+Is Bottom N AP =
+VAR N = SELECTEDVALUE ( Param_TopN[TopN], 8 )
+RETURN IF ( [Rank AP Asc] <= N, 1, 0 )
+
+AP Position vs National =
+[% Meet Threshold] - CALCULATE ( [% Meet Threshold], ALL ( Dim_AP ), ALL ( Dim_Zone ) )
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  06 · TOOLTIP MEASURES
+// ═══════════════════════════════════════════════════════════════════════════
+
+Tooltip Indicator Name =
+SELECTEDVALUE ( Dim_Indicator[IndicatorName] )
+
+Tooltip Polarity =
+SELECTEDVALUE ( Dim_Indicator[Polarity], "HigherIsBetter" )
+
+Tooltip Unit =
+SELECTEDVALUE ( Dim_Unit[Unit], "%" )
+
+Tooltip Num Den =
+FORMAT ( [Numerator LOP], "#,0" ) & " / " & FORMAT ( [Denominator LOP], "#,0" )
+
+Tooltip AP Measured =
+CALCULATE (
+    DISTINCTCOUNT ( Fact_Indicator_Result[APKey] ),
+    Fact_Indicator_Result[IsMeasured] = TRUE ()
+)
+
+Tooltip AP Not Measured =
+CALCULATE (
+    DISTINCTCOUNT ( Fact_Indicator_Result[APKey] ),
+    Fact_Indicator_Result[IsMeasured] = FALSE ()
+)
+
+Tooltip Source =
+SELECTEDVALUE ( Dim_Lineage[SourceSheet] ) & " · "
+    & SELECTEDVALUE ( Dim_Lineage[EvaluationSourceCell] )
+
+Tooltip Province Note =
+VAR Src = SELECTEDVALUE ( Dim_Province[ProvinceSource] )
+RETURN
+    IF ( Src = "DERIVED_FROM_AP_NAME",
+         "Province diturunkan dari AP Name — perlu konfirmasi PEARL",
+         BLANK () )
+
+-- Peringatan yang muncul di tooltip bila sel bermasalah.
+Tooltip Warning =
+SWITCH (
+    TRUE (),
+    [Cells Outlier] > 0,      "Nilai melebihi 100% — periksa denominator",
+    [Cells Not Measured] > 0, "Sebagian sel tidak diukur — bukan 0%",
+    CALCULATE ( [Cells Total], Fact_Indicator_Result[IsDuplicateValue] = TRUE () ) > 0,
+        "Sel termasuk klaster nilai duplikat — belum dapat dipakai",
+    BLANK ()
+)
+
+Tooltip Assessable Breakdown =
+"Assessable " & [Cells Assessable]
+    & " · Meet " & [Cells Meeting]
+    & " · Below " & [Cells Below]
+    & " · Not measured " & [Cells Not Measured]
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  07 · CONDITIONAL FORMATTING MEASURES
+// ═══════════════════════════════════════════════════════════════════════════
+//  Dipakai pada Format → Cell elements → Background / Font colour → fx →
+//  Format by = Field value.
+//  Ambang 60% / 30% adalah CONTOH dan belum disahkan.
+
+CF Meet Colour =
+VAR P = [% Meet Threshold] * 100
+RETURN
+    SWITCH (
+        TRUE (),
+        ISBLANK ( [Cells Assessable] ) || [Cells Assessable] = 0, "#F3F4F6",
+        P >= 60, "#15803D",
+        P >= 30, "#B45309",
+        "#B91C1C"
+    )
+
+CF Gap Colour =
+VAR G = [Gap pp]
+RETURN
+    SWITCH (
+        TRUE (),
+        ISBLANK ( G ), "#9CA3AF",
+        G >= 0, "#15803D",
+        "#B91C1C"
+    )
+
+CF Status Colour =
+SELECTEDVALUE ( Dim_MeasurementStatus[Colour], "#6B7280" )
+
+CF Outcome Colour =
+SELECTEDVALUE ( Dim_Outcome[OutcomeColour], "#6B7280" )
+
+CF Zone Colour =
+SELECTEDVALUE ( Dim_Zone[ZoneColour], "#6B7280" )
+
+-- Teks yang WAJIB muncul menggantikan angka bila sel tidak dapat dinilai.
+-- Mencegah "tidak diukur" dibaca sebagai 0%.
+CF Display Value =
+VAR Assess = [Cells Assessable]
+VAR NotMeas = [Cells Not Measured]
+VAR Total = [Cells Total]
+RETURN
+    SWITCH (
+        TRUE (),
+        Total = 0, BLANK (),
+        NotMeas = Total, "tidak diukur",
+        Assess = 0, "threshold belum ditetapkan",
+        FORMAT ( [% Meet Threshold], "0.0%" )
+    )
+
+CF Data Bar Value =
+-- Data bar dua arah untuk kolom Gap. Sumbu nol di tengah.
+DIVIDE ( [Gap pp], 100 )
+
+CF Row Alert =
+IF (
+    CALCULATE ( [Cells Total], Fact_Indicator_Result[IsDuplicateValue] = TRUE () ) > 0,
+    "#FEF2F2",
+    BLANK ()
+)
+
+CF Coverage Colour =
+VAR C = [Measurement Coverage %] * 100
+RETURN IF ( C < 80, "#B91C1C", IF ( C < 95, "#B45309", "#15803D" ) )
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  08 · DATA QUALITY MEASURES  (halaman 7)
+// ═══════════════════════════════════════════════════════════════════════════
+
+Empty Columns =
+CALCULATE ( COUNTROWS ( Meta_ColumnProfile ), Meta_ColumnProfile[IsEmpty] = TRUE () )
+
+Constant Columns =
+CALCULATE ( COUNTROWS ( Meta_ColumnProfile ), Meta_ColumnProfile[IsConstant] = TRUE () )
+
+Columns To Load =
+CALCULATE ( COUNTROWS ( Meta_ColumnProfile ), Meta_ColumnProfile[LoadToModel] = TRUE () )
+
+Duplicate Row Count =
+CALCULATE ( [Cells Total], Fact_Indicator_Result[IsDuplicateValue] = TRUE () )
+
+Duplicate Cluster Count =
+COUNTROWS (
+    SUMMARIZE (
+        FILTER ( Fact_Indicator_Result, Fact_Indicator_Result[IsDuplicateValue] = TRUE () ),
+        Fact_Indicator_Result[APKey],
+        Fact_Indicator_Result[NumeratorLOP],
+        Fact_Indicator_Result[DenominatorLOP]
+    )
+)
+
+IFERROR Pattern Count =
+CALCULATE ( COUNTROWS ( Dim_Lineage ), Dim_Lineage[UsesIfErrorZero] = TRUE () )
+
+Formula Coverage % =
+DIVIDE (
+    CALCULATE ( [Cells Total], NOT ISBLANK ( RELATED ( Dim_Lineage[EvaluationFormula] ) ) ),
+    [Cells Total]
+)
+
+Source Sheet Count =
+DISTINCTCOUNT ( Dim_Lineage[SourceSheet] )
+
+Issue Count Blocking =
+CALCULATE ( COUNTROWS ( Meta_IssueRegister ), Meta_IssueRegister[Blocking] = TRUE () )
+
+Province Fill Rate =
+CALCULATE (
+    MAX ( Meta_ColumnProfile[FillRate] ),
+    Meta_ColumnProfile[ColumnName] = "Province"
+)
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  09 · GUARD MEASURES  (mencegah visual menampilkan hal yang keliru)
+// ═══════════════════════════════════════════════════════════════════════════
+
+Is Comparable =
+-- TRUE hanya bila seluruh AP dalam konteks mengukur indikator yang sama.
+VAR APsInContext = DISTINCTCOUNT ( Dim_AP[APKey] )
+VAR APsMeasured =
+    CALCULATE (
+        DISTINCTCOUNT ( Fact_Indicator_Result[APKey] ),
+        Fact_Indicator_Result[IsMeasured] = TRUE ()
+    )
+RETURN APsInContext = APsMeasured
+
+Rank Guarded =
+IF ( [Is Comparable], [Rank AP] )
+
+Trend Available =
+-- FALSE selama Dim_Date hanya memiliki satu FY berdata.
+CALCULATE ( DISTINCTCOUNT ( Dim_Date[FY] ), Dim_Date[HasData] = TRUE () ) >= 2
+
+Trend Message =
+IF (
+    NOT [Trend Available],
+    "Trend tidak dapat dibangun: dataset hanya memuat FY30. Butuh minimal dua titik pengukuran.",
+    BLANK ()
+)
+
+Map Available =
+[Province Fill Rate] > 0
+
+Map Message =
+IF (
+    NOT [Map Available],
+    "Filled Map provinsi diblokir: kolom Province terisi 0% di dataset sumber.",
+    BLANK ()
+)
+
+
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  10 · DELTA vs TARGET DELTA MEASURES   (halaman 7)
+// ═══════════════════════════════════════════════════════════════════════════
+//  DeltaPP        = perubahan yang TERCAPAI  = (Evaluation - Baseline) x 100
+//  TargetDeltaPP  = perubahan yang DITARGETKAN, dari dokumen AP Decision
+//
+//  PRINSIP: arah target (tanda TargetDeltaPP) menentukan arti "tercapai",
+//  BUKAN polaritas indikator. Target -12 pp berarti penurunan 12 poin
+//  persentase yang ditargetkan; delta -12,04 pp berarti target tercapai.
+
+Delta Achieved pp =
+SUM ( Fact_Indicator_Result[DeltaPP] )
+
+Target Delta pp =
+SUM ( Fact_Indicator_Result[TargetDeltaPP] )
+
+Delta Direction =
+VAR T = [Target Delta pp]
+RETURN IF ( T > 0, 1, IF ( T < 0, -1 ) )
+
+Delta Gap pp =
+VAR D   = [Delta Achieved pp]
+VAR T   = [Target Delta pp]
+VAR Dir = [Delta Direction]
+RETURN IF ( NOT ISBLANK ( Dir ), ( D - T ) * Dir )
+
+Delta Attainment % =
+DIVIDE ( [Delta Achieved pp], [Target Delta pp] )
+
+Delta Met =
+IF ( NOT ISBLANK ( [Delta Gap pp] ), [Delta Gap pp] >= 0 )
+
+Cells Delta Assessable =
+CALCULATE (
+    COUNTROWS ( Fact_Indicator_Result ),
+    Fact_Indicator_Result[IsDeltaAssessable] = TRUE ()
+)
+
+Cells Delta Met =
+CALCULATE (
+    COUNTROWS ( Fact_Indicator_Result ),
+    Fact_Indicator_Result[IsDeltaAssessable] = TRUE (),
+    Fact_Indicator_Result[DeltaMet] = TRUE ()
+)
+
+Cells Delta Short =
+[Cells Delta Assessable] - [Cells Delta Met]
+
+% Delta Target Met =
+DIVIDE ( [Cells Delta Met], [Cells Delta Assessable] )
+
+Avg Delta Achieved pp =
+AVERAGEX (
+    FILTER ( Fact_Indicator_Result, Fact_Indicator_Result[IsDeltaAssessable] = TRUE () ),
+    Fact_Indicator_Result[DeltaPP]
+)
+
+Avg Target Delta pp =
+AVERAGEX (
+    FILTER ( Fact_Indicator_Result, Fact_Indicator_Result[IsDeltaAssessable] = TRUE () ),
+    Fact_Indicator_Result[TargetDeltaPP]
+)
+
+Avg Delta Gap pp =
+AVERAGEX (
+    FILTER ( Fact_Indicator_Result, Fact_Indicator_Result[IsDeltaAssessable] = TRUE () ),
+    Fact_Indicator_Result[DeltaGapPP]
+)
+
+-- Sel tanpa target delta TIDAK dihitung sebagai gagal.
+Cells No Target Delta =
+CALCULATE ( COUNTROWS ( Fact_Indicator_Result ),
+    Fact_Indicator_Result[TargetDeltaStatus] = "No Target Delta" )
+
+Cells Target Out Of Range =
+CALCULATE ( COUNTROWS ( Fact_Indicator_Result ),
+    Fact_Indicator_Result[TargetDeltaStatus] = "Target Out of Range" )
+
+Cells Target Not Mapped =
+CALCULATE ( COUNTROWS ( Fact_Indicator_Result ),
+    Fact_Indicator_Result[TargetDeltaStatus] = "Target Not Mapped" )
+
+Target Delta Coverage % =
+DIVIDE (
+    CALCULATE ( COUNTROWS ( Fact_Indicator_Result ),
+        Fact_Indicator_Result[TargetDeltaStatus] = "Target Set" ),
+    CALCULATE ( COUNTROWS ( Fact_Indicator_Result ),
+        Fact_Indicator_Result[IsNational] = FALSE () )
+)
+
+-- Conditional formatting matriks Delta x AP.
+CF Delta Gap Colour =
+VAR G = [Delta Gap pp]
+RETURN
+    SWITCH ( TRUE (),
+        ISBLANK ( G ), "#F3F4F6",
+        G >= 0, "#15803D",
+        "#B91C1C" )
+
+CF Delta Display =
+VAR Stat = SELECTEDVALUE ( Dim_TargetDeltaStatus[TargetDeltaStatus] )
+VAR G = [Delta Gap pp]
+RETURN
+    SWITCH ( TRUE (),
+        Stat = "Target Out of Range", "OOR",
+        Stat = "Target Not Mapped",   "n/m",
+        ISBLANK ( G ),                CHAR ( 8212 ),
+        FORMAT ( G, "+0;-0;0" ) )
+
+-- Tooltip halaman Delta.
+Tooltip Delta Detail =
+"Target " & FORMAT ( [Target Delta pp], "+0.0;-0.0;0.0" ) & " pp · " &
+"Tercapai " & FORMAT ( [Delta Achieved pp], "+0.0;-0.0;0.0" ) & " pp · " &
+"Gap " & FORMAT ( [Delta Gap pp], "+0.0;-0.0;0.0" ) & " pp"
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  RINGKASAN NILAI ACUAN (Final_Data_Long_Data.xlsx, FY30, tanpa filter)
+//
+//  ── Threshold absolut ──
+//  Cells Total (AP)                 442
+//  Cells Measured                   250
+//  Cells Not Measured               192
+//  Cells Outlier                      7
+//  Cells Assessable                 243
+//  Cells Meeting                     57
+//  Cells Below                      186
+//  % Meet Threshold               23,5 %
+//  Average Achievement            44,4 %
+//  Average Baseline               46,0 %
+//  Weighted Achievement           27,5 %
+//  Weighted Threshold             80,3 %
+//  Gap to Threshold              -52,8 pp
+//
+//  ── Delta vs Target Delta (halaman 7) ──
+//  Cells Delta Assessable           132
+//  Cells Delta Met                   95
+//  Cells Delta Short                 37
+//  % Delta Target Met             72,0 %
+//  Avg Delta Achieved pp         +17,46 pp
+//  Avg Target Delta pp           +15,88 pp
+//  Avg Delta Gap pp               +1,11 pp
+//  Cells No Target Delta            192
+//  Cells Target Out Of Range         34
+//  Cells Target Not Mapped            1
+//
+//  TEMUAN PENTING: hanya 23,5 % sel memenuhi threshold absolut, tetapi
+//  72,0 % sel mencapai target PERUBAHAN yang ditetapkan. Artinya Area Program
+//  umumnya mencapai perubahan yang mereka rencanakan, namun perubahan yang
+//  direncanakan itu belum cukup untuk mencapai threshold. Ini pertanyaan
+//  target setting, bukan pertanyaan implementasi.
+//
+//  Gunakan angka ini untuk memverifikasi implementasi DAX. Bila hasil berbeda,
+//  cek dulu: (1) baris IsNational sudah dikecualikan, (2) Denominator = 0 sudah
+//  menjadi BLANK, (3) TargetDeltaPP di luar rentang +/-100 pp sudah di-null-kan.
+// ═══════════════════════════════════════════════════════════════════════════
